@@ -50,7 +50,7 @@ CREATE TABLE IF NOT EXISTS `orders` (
     CONSTRAINT `fk_orders_users_411bb784` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT,
     KEY `idx_orders_user_id_705a43` (`user_id`, `created_at`),
     KEY `idx_orders_status_c63842` (`status`, `created_at`)
-) CHARACTER SET utf8mb4 COMMENT='An advance order. Pending items reserve the user\'s balance until decided.';
+) CHARACTER SET utf8mb4 COMMENT='An advance order. Pending items reserve the user\\'s balance until decided.';
 CREATE TABLE IF NOT EXISTS `order_items` (
     `id` INT NOT NULL PRIMARY KEY AUTO_INCREMENT,
     `name` VARCHAR(150) NOT NULL,
@@ -82,7 +82,7 @@ CREATE TABLE IF NOT EXISTS `ledger_entries` (
     CONSTRAINT `fk_ledger_e_users_eee16a58` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT,
     KEY `idx_ledger_entr_occurre_54d3be` (`occurred_at`),
     KEY `idx_ledger_entr_user_id_a15ca6` (`user_id`, `occurred_at`)
-) CHARACTER SET utf8mb4 COMMENT='Every peso in or out of a user\'s balance. balance = SUM(credit - debit).';
+) CHARACTER SET utf8mb4 COMMENT='Every peso in or out of a user\\'s balance. balance = SUM(credit - debit).';
 CREATE TABLE IF NOT EXISTS `aerich` (
     `id` INT NOT NULL PRIMARY KEY AUTO_INCREMENT,
     `version` VARCHAR(255) NOT NULL,
