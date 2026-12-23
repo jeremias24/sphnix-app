@@ -1,0 +1,23 @@
+[project]
+name = "sphnix-api"
+version = "1.0.0"
+requires-python = ">=3.13"
+
+# Aerich = Tortoise migrations (like `php artisan migrate`). Run inside the container:
+#   docker exec sphnix-api aerich upgrade                 apply pending migrations
+#   docker exec sphnix-api aerich migrate --name add_x    new migration from model changes
+#   docker exec sphnix-api aerich history / heads
+[tool.aerich]
+tortoise_orm = "core.config.TORTOISE_ORM"
+location = "./migrations"
+src_folder = "./."
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+# No .pytest_cache in the bind-mounted source folder.
+addopts = "-p no:cacheprovider -q"
+
+[tool.ruff.lint]
+# Real mistakes only (syntax, unused / undefined names, likely bugs, outdated syntax); no style rules.
+select = ["E4", "E7", "E9", "F", "B", "UP"]

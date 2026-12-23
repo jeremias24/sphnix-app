@@ -1,0 +1,21 @@
+# Web framework (FastAPI + pydantic v2)
+fastapi==0.165.0
+uvicorn[standard]==0.55.0
+pydantic==2.14.4
+pydantic-settings==2.16.3   # typed settings from env / .env
+
+# Database: async ORM + migrations (Aerich = Tortoise's `artisan migrate`)
+tortoise-orm==1.1.9
+aerich==0.10.1
+aiomysql==0.3.2
+cryptography==50.0.2        # MySQL 8 caching_sha2_password auth
+
+# Auth: argon2id password hashing (what the FastAPI docs recommend)
+pwdlib[argon2]==0.4.2
+
+# Device sessions, sign-in codes, throttling
+redis==8.2.0
+
+# Tests: pytest + httpx (async client against the app); `docker exec sphnix-api pytest`
+httpx==0.29.0
+pytest==9.2.0

@@ -1,0 +1,69 @@
+# Sphnix dev stack: API on :9300, own Redis, MySQL from the shared `mysql` container
+# (database `sphnix`). First run:  docker exec sphnix-api aerich upgrade
+name: sphnix-app
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.python
+    container_name: sphnix-api
+    restart: unless-stopped
+    # Your WSL user (id -u / id -g), so files the container writes into the bind-mounted
+    # source (Aerich migrations) are yours, not root's.
+    user: "1000:1000"
+    environment:
+      # uid 1000 has no /etc/passwd entry in the image; aiomysql reads the username on import.
+      USER: sphnix
+      HOME: /tmp
+      ROOT_PATH: /sphnix-app
+    # 0.0.0.0 on purpose: a dev APK on a phone reaches it over the LAN
+    # (Android emulator: http://10.0.2.2:9300).
+    ports:
+      - "9300:9100"
+    depends_on:
+      - redis
+    env_file:
+      - path: ./src/backend/.env
+        required: false
+    volumes:
+      - ./src/backend:/app
+    networks:
+      - sphnix-network
+      - mysql-network
+      - traefik-network
+    # http://127.0.0.1/sphnix-app through the shared Traefik (~/projects/traefik).
+    # The prefix is not stripped: FastAPI handles it through ROOT_PATH.
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=traefik-network
+      - traefik.http.routers.sphnix-app.entrypoints=web
+      - traefik.http.routers.sphnix-app.rule=Host(`127.0.0.1`) && (Path(`/sphnix-app`) || PathPrefix(`/sphnix-app/`))
+      - traefik.http.routers.sphnix-app.middlewares=sphnix-app-home
+      - traefik.http.services.sphnix-app.loadbalancer.server.port=9100
+      # The bare URL has no page of its own yet, so it opens the API docs.
+      - traefik.http.middlewares.sphnix-app-home.redirectregex.regex=^(https?://[^/]+/sphnix-app)/?$$
+      - traefik.http.middlewares.sphnix-app-home.redirectregex.replacement=$${1}/api/docs
+
+  # Own Redis, persisted: device sessions last 90 days, so a restart
+  # must not sign every phone out.
+  redis:
+    image: redis:8-alpine
+    container_name: sphnix-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - sphnix-redis-data:/data
+    networks:
+      - sphnix-network
+
+volumes:
+  sphnix-redis-data:
+
+networks:
+  sphnix-network:
+    driver: bridge
+  mysql-network:
+    external: true
+  traefik-network:
+    external: true
