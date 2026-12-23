@@ -15,7 +15,3 @@ pwdlib[argon2]==0.4.2
 
 # Device sessions, sign-in codes, throttling
 redis==8.2.0
-
-# Tests: pytest + httpx (async client against the app); `docker exec sphnix-api pytest`
-httpx==0.29.0
-pytest==9.2.0

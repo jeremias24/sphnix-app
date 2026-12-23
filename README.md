@@ -63,7 +63,16 @@ they never touch real data and can run while the API is up.
 ## CI
 
 `.github/workflows/ci.yml` runs on every pull request and every push to `main`: lint (ruff),
-tests (with a throwaway Redis) and a dependency vulnerability scan (pip-audit).
+tests (with a throwaway Redis) and a dependency vulnerability scan (pip-audit). If those pass,
+it builds the production image (`Dockerfile`) and checks it against a real, empty MySQL: every
+model change has a migration, the migrations apply, and the API is healthy.
+
+On `main` only, the checked image is then published as `ghcr.io/jeremias24/sphnix-app`, tagged
+`latest` and with the commit SHA. Nothing is deployed. To run the image checks by hand:
+
+```bash
+docker build -t sphnix-app:check . && scripts/check-image.sh sphnix-app:check
+```
 
 ## Auth
 

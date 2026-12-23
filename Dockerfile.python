@@ -9,8 +9,8 @@ ENV PIP_RETRIES=10
 ENV PIP_PROGRESS_BAR=off
 ENV PIP_ROOT_USER_ACTION=ignore
 
-COPY src/backend/requirements.txt /app/requirements.txt
-RUN pip install --no-cache-dir -r requirements.txt
+COPY src/backend/requirements.txt src/backend/requirements-dev.txt /app/
+RUN pip install --no-cache-dir -r requirements-dev.txt
 
 COPY src/backend /app
 
