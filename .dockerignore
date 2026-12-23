@@ -1,0 +1,10 @@
+# Only the backend is needed, and never its secrets.
+*
+!src/backend
+**/.env
+**/.env.*
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/.venv
+src/backend/tests
